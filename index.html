@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>深大新生生存指南</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="index">
+  <!-- 顶部导航（56px 固定，设计文档 §1） -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="logo" href="index.html">📚 深大新生生存指南</a>
+      <div class="nav-links">
+        <a href="index.html" data-nav="index">首页</a>
+        <a href="guide.html" data-nav="guide">新生指南</a>
+        <a href="board.html" data-nav="board">群聊看板</a>
+      </div>
+      <span class="privacy">🔒 数据仅存本机</span>
+    </div>
+  </nav>
+
+  <!-- Hero + 双入口 -->
+  <header class="hero">
+    <h1>🎓 深大新生生存指南</h1>
+    <p class="slogan">新生自己写给自己的入学信息站 + 群聊信息整理看板</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href="guide.html">📖 进入新生指南</a>
+      <a class="btn btn-lg" href="board.html">📊 群聊看板</a>
+    </div>
+    <p class="hint">🔒 聊天记录仅在浏览器本地解析与分类，不上传任何服务器</p>
+  </header>
+
+  <!-- 8 个栏目快捷入口（由 main.js 从 data/guide.json 渲染） -->
+  <main class="container">
+    <h2 class="section-title">常用栏目快捷入口</h2>
+    <div class="card-grid" id="indexCards"></div>
+  </main>
+
+  <footer class="footer">
+    <!-- TODO: 建仓后替换为真实仓库地址 -->
+    <span class="gh-link">GitHub 仓库（开源后可用）</span><br>
+    本站内容来自同学经验整理，仅供参考
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

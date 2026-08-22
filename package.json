@@ -1,0 +1,11 @@
+{
+  "name": "szu-fresh-guide",
+  "version": "1.0.0",
+  "description": "深大新生生存指南 —— 纯前端静态站（新生指南 + 群聊信息看板），零框架、零构建、零外部依赖",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "serve": "python -m http.server 8000",
+    "test": "node tests/smoke.mjs && node tests/wiring-check.mjs"
+  }
+}

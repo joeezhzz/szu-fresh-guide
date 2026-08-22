@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>群聊看板 · 深大新生生存指南</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="board">
+  <!-- 顶部导航 -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="logo" href="index.html">📚 深大新生生存指南</a>
+      <div class="nav-links">
+        <a href="index.html" data-nav="index">首页</a>
+        <a href="guide.html" data-nav="guide">新生指南</a>
+        <a href="board.html" data-nav="board">群聊看板</a>
+      </div>
+      <span class="privacy">🔒 数据仅存本机</span>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- ========== 状态一：导入态 ========== -->
+    <section id="state-import">
+      <h1>群聊信息看板</h1>
+      <p class="hint" style="margin-top:8px">把微信新生群的聊天记录变成「重要通知置顶 + 五分类 + 统计图表」的看板。</p>
+      <div class="warn" style="margin-top:12px">🔒 隐私承诺：聊天记录仅在浏览器本地解析与分类，<b>不会上传任何服务器</b>，刷新页面即清除。</div>
+      <div class="import-actions">
+        <button class="btn" id="btnDemo">🎲 载入演示数据</button>
+        <button class="btn" id="btnDemoJson">🎲 载入 JSON 演示数据</button>
+        <button class="btn" id="btnFile">📁 上传 txt / csv / json</button>
+        <input type="file" id="fileInput" accept=".json,.txt,.csv,application/json,text/plain,text/csv" hidden>
+      </div>
+      <textarea id="pasteArea" placeholder="或直接粘贴聊天记录，支持三种格式：&#10;格式一（txt）：[2026-08-20 10:30] 张三: 明天下午三点荔园食堂集合&#10;格式二（csv）：时间,发送者,内容 的三列表格&#10;格式三（json）：{chatName, exportedAt, messages:[{time, sender, content, type}]}，微信 4.x 用 WeChatDataAnalysis 本地导出（首选，全程零上传）&#10;编码自动识别 UTF-8 / GBK，未识别的行会列出失败清单"></textarea>
+      <details class="card howto" style="margin-top:12px">
+        <summary>📥 没有聊天记录文件？看这里：如何导出自己的微信群聊记录（3 步，全程离线）</summary>
+        <ol class="howto-list">
+          <li><b>导出</b>：微信 PC 端（4.x）的聊天数据库是加密的，需先用免费开源工具 <a href="https://github.com/LifeArchiveProject/WeChatDataAnalysis" target="_blank" rel="noopener">WeChatDataAnalysis</a>（GitHub 下载 Release，Windows 装 Setup.exe）打开本机微信数据 → 选择目标群聊 → 导出为 <code>JSON</code> 文件。全程本地运行，不联网。</li>
+          <li><b>导入</b>：点上方「📁 上传 txt / csv / json」选择刚导出的 JSON，或把它粘贴到输入框。</li>
+          <li><b>分析</b>：预览确认后进入看板，自动完成「剔除闲聊 + 五分类 + 统计图表」。数据只在你的浏览器里处理，<b>不会上传任何服务器</b>。</li>
+        </ol>
+        <p class="hint">暂时没有聊天记录？点上方「🎲 载入演示数据」即可体验完整流程（演示数据为虚构内容）。</p>
+      </details>
+      <div class="import-actions">
+        <button class="btn btn-primary" id="btnParse">开始解析</button>
+      </div>
+    </section>
+
+    <!-- ========== 状态二：预览态 ========== -->
+    <section id="state-preview" class="hidden">
+      <h1>解析预览</h1>
+      <div class="card preview-summary">
+        <span>共 <b id="pvTotal">0</b> 行</span>
+        <span>成功 <b id="pvOk">0</b></span>
+        <span>失败 <b id="pvFail">0</b></span>
+        <span id="pvMeta"></span>
+      </div>
+      <div id="pvWarn" class="warn hidden"></div>
+      <div class="card" style="margin-top:16px">
+        <h3>预览（前 20 条）</h3>
+        <div class="table-wrap" style="margin-top:8px">
+          <table class="preview">
+            <thead>
+              <tr><th>时间</th><th>发送者</th><th>内容</th></tr>
+            </thead>
+            <tbody id="pvTable"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card" id="pvFailBox" style="margin-top:16px"></div>
+      <div class="import-actions">
+        <button class="btn btn-primary" id="btnConfirm">✅ 确认进入看板</button>
+        <button class="btn" id="btnBack">↩ 重新导入</button>
+      </div>
+    </section>
+
+    <!-- ========== 状态三：看板态 ========== -->
+    <section id="state-board" class="hidden">
+      <div class="page-head">
+        <h1>群聊看板</h1>
+        <button class="btn btn-sm" id="btnReimport">↩ 重新导入</button>
+      </div>
+      <div class="overview" id="overview"></div>
+      <div class="card board-tools">
+        <div class="tabs" id="catTabs"></div>
+        <div class="board-search-row">
+          <input class="search" id="searchBox" placeholder="搜内容，@昵称 只看某人" autocomplete="off">
+          <button class="btn btn-sm" id="btnExport">⬇ 导出分类结果 JSON</button>
+        </div>
+      </div>
+      <div id="msgList"></div>
+
+      <h2 class="section-title">群活跃统计 <span class="hint">（仅统计已解析消息）</span></h2>
+      <div class="stat-grid">
+        <div class="card chart-box">
+          <h3>📈 消息量趋势（按天）</h3>
+          <canvas id="trend"></canvas>
+          <div class="chart-tip" id="trendTip"></div>
+        </div>
+        <div class="card chart-box">
+          <h3>🕐 活跃时段（24 小时）</h3>
+          <div class="hbars" id="hourlyChart"></div>
+        </div>
+        <div class="card chart-box">
+          <h3>💬 高频词 Top20</h3>
+          <div class="cloud" id="cloudChart"></div>
+        </div>
+        <div class="card chart-box">
+          <h3>👥 成员发言排行 Top10</h3>
+          <div class="hbars" id="senderChart"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <!-- TODO: 建仓后替换为真实仓库地址 -->
+    <span class="gh-link">GitHub 仓库（开源后可用）</span><br>
+    本站内容来自同学经验整理，仅供参考
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/board.js"></script>
+</body>
+</html>

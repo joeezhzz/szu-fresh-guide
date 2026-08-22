@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新生指南 · 深大新生生存指南</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="guide">
+  <!-- 顶部导航 -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="logo" href="index.html">📚 深大新生生存指南</a>
+      <div class="nav-links">
+        <a href="index.html" data-nav="index">首页</a>
+        <a href="guide.html" data-nav="guide">新生指南</a>
+        <a href="board.html" data-nav="board">群聊看板</a>
+      </div>
+      <span class="privacy">🔒 数据仅存本机</span>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-head">
+      <h1>新生指南</h1>
+      <input class="search" id="guideSearch" placeholder="🔍 搜栏目、标题、关键词…" autocomplete="off">
+    </div>
+
+    <!-- 栏目卡片网格（guide.js 渲染） -->
+    <div class="card-grid" id="catGrid"></div>
+
+    <!-- 栏目详情（点击卡片切换，Checklist 固定在其下方，审查意见 §5） -->
+    <section class="detail" id="detailArea" aria-live="polite"></section>
+
+    <!-- 入学 Checklist（三阶段，localStorage key: szu-checklist-v1） -->
+    <section class="checklist card" id="checklist" aria-label="入学 Checklist"></section>
+  </main>
+
+  <footer class="footer">
+    <!-- TODO: 建仓后替换为真实仓库地址 -->
+    <span class="gh-link">GitHub 仓库（开源后可用）</span><br>
+    本站内容来自同学经验整理，仅供参考
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/guide.js"></script>
+</body>
+</html>
